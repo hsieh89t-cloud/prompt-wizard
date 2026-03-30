@@ -1,10 +1,79 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <title>Prompt Wizard</title>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Prompt Wizard - 你的專屬 AI 提示詞魔法師</title>
+<style>*{box-sizing:border-box}:root{--bg:#050816;--surface:rgba(18,26,43,.7);--text:#edf3ff;--primary:#3b82f6;--accent:#22d3ee}body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:20px}.card{background:var(--surface);border-radius:20px;padding:20px;margin:10px 0;border:1px solid rgba(255,255,255,.1)}h1{background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center}button{background:var(--primary);color:#fff;border:none;padding:12px 24px;border-radius:12px;cursor:pointer;font-size:16px;margin:5px}button:hover{opacity:.9}.msg{padding:12px;margin:8px 0;border-radius:12px}.msg.ai{background:var(--surface)}.msg.user{background:var(--primary);margin-left:auto;max-width:80%}textarea{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:var(--surface);color:var(--text);font-size:16px;min-height:80px}pre{background:#1e293b;padding:15px;border-radius:12px;overflow:auto}</style>
 </head>
 <body>
-  <h1>Prompt Wizard - Loading...</h1>
+<div class="card"><h1>✨ Prompt Wizard</h1><p style="text-align:center">打造你的專屬 AI 助手提示詞</p></div>
+<div class="card" id="chat"><div id="messages"></div><textarea id="input" placeholder="開始對話..."></textarea><button onclick="send()">送出</button></div>
+<div class="card"><h3>生成的提示詞</h3><pre id="output"># 專屬AI提示詞
+領域: 未設定
+思考: 未設定
+語氣: 未設定
+長度: 未設定</pre><button onclick="copy()">📋 複製</button></div>
+<script>
+const questions=[
+{key:'domain',q:'你的專業領域？',opts:['💻 軟體開發','📊 產品','🎨 行銷','🤖 AI','✏️ 自訂']},
+{key:'thinking',q:'思考深度？',opts:['🎯 直接答案','💡 簡短原因','🔍 逐步分析','📚 深度']},
+{key:'tone',q:'語氣風格？',opts:['🧊 專業','☀️ 自然','🎉 輕鬆','⚡ 直接']},
+{key:'length',q:'回覆長度？',opts:['📝 精簡','📄 適中','📖 詳細']}
+];
+let step=0,answers={};
+function addMsg(role,text){
+const div=document.createElement('div');
+div.className='msg '+role;
+div.textContent=text;
+document.getElementById('messages').appendChild(div);
+div.scrollIntoView({behavior:'smooth'});
+}
+function ask(){
+if(step>=questions.length){
+addMsg('ai','🎉 完成！提示詞已生成');
+update();
+return;
+}
+const q=questions[step];
+addMsg('ai',q.q+'\n'+q.opts.map((o,i)=>(i+1)+'. '+o).join('\n'));
+}
+function send(){
+const input=document.getElementById('input');
+const val=input.value.trim();
+if(!val)return;
+const q=questions[step];
+const idx=parseInt(val)-1;
+if(idx>=0 && idx<q.opts.length){
+const ans=q.opts[idx].replace(/^.{2}\s*/,'');
+answers[q.key]=ans;
+addMsg('user',ans);
+step++;
+input.value='';
+setTimeout(ask,500);
+}else{
+answers[q.key]=val;
+addMsg('user',val);
+step++;
+input.value='';
+setTimeout(ask,500);
+}
+}
+function update(){
+document.getElementById('output').textContent=`# 專屬AI提示詞
+領域: ${answers.domain||'未設定'}
+思考: ${answers.thinking||'未設定'}
+語氣: ${answers.tone||'未設定'}
+長度: ${answers.length||'未設定'}`;
+}
+function copy(){
+navigator.clipboard.writeText(document.getElementById('output').textContent);
+alert('已複製！');
+}
+document.getElementById('input').addEventListener('keypress',e=>{
+if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}
+});
+ask();
+</script>
 </body>
 </html>
